@@ -30,10 +30,7 @@ export const onboardingSchema = z.object({
     countryId: z.string().min(1).max(50), // Increased for cuid
   }).nullable(),
 
-  // Step 5: Verification
-  ssn: z.string().min(9).max(11).regex(/^\d{9,11}$/, { // Fixed regex to allow 9-11 digits
-    message: 'SSN must be 9-11 digits',
-  }),
+  // Step 5: Verification (no SSN: it was only collected for Dwolla, which was removed)
   phoneNumber: z.string().min(1).max(20), // Adjusted max length for international numbers
 
   // Step 7 Business fields - required since every user needs a business

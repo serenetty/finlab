@@ -55,7 +55,6 @@ const OnboardingBusinessInfoForm = () => {
     industry,
     currencyId,
     roleId,
-    ssn,
     phoneNumber,
   } = useOnboardingStore();
 
@@ -77,11 +76,11 @@ const OnboardingBusinessInfoForm = () => {
   useEffect(() => {
     if (!useOnboardingStore.persist.hasHydrated) return;
 
-    if (!ssn || !phoneNumber) {
+    if (!phoneNumber) {
       console.warn('Account info is incomplete, redirecting to verification step.');
       router.push('/onboarding/verification');
     }
-  }, [ssn, phoneNumber, router]);
+  }, [phoneNumber, router]);
 
   const onSubmit = (data: OnboardingBusinessInfoSchema) => {
     console.log('Business info form submitted:', data);

@@ -73,8 +73,9 @@ model Business {
     currency   Currency @relation(fields: [currencyId], references: [id])
     currencyId String
 
-    user     User[]
-    accounts Account[]
+    user       User[]
+    accounts   Account[]
+    categories Category[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -107,9 +108,6 @@ model User {
     address           Address  @relation(fields: [addressId], references: [id])
     addressId         String
     phoneNumber       String
-    dwollaCustomerUrl String
-    dwollaCustomerId  String
-    ssn               String // Social Security Number (CIN for Tunisia)
     dateOfBirth       DateTime
 
     roleId     String
@@ -195,7 +193,6 @@ model Account {
     subtype          String?
     availableBalance Int     @default(0)
     currentBalance   Int     @default(0)
-    fundingSourceUrl String?
 
     // Relationships
     businessId   String
@@ -217,11 +214,16 @@ model Category {
     id   String @id @default(cuid())
     name String
 
+    businessId String
+    business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
     Transaction Transaction[]
 
+    @@unique([name, businessId])
+    @@index([businessId])
     @@map("categories")
 }
 

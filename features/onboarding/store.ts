@@ -26,7 +26,6 @@ export type OnboardingData = {
   } | null;
 
   // Step 5: Verification
-  ssn: string;
   phoneNumber: string;
 
   // Step 6: Business fields - required for all users since every user needs a business
@@ -45,7 +44,7 @@ type OnboardingState = OnboardingData & {
   setPersonalInfo: (data: Pick<OnboardingData, 'firstName' | 'lastName' | 'dateOfBirth'>) => void;
   setAccountInfo: (data: Pick<OnboardingData, 'email' | 'password' | 'confirmPassword'>) => void;
   setContactDetails: (data: Pick<OnboardingData, 'address'>) => void;
-  setVerification: (data: Pick<OnboardingData, 'ssn' | 'phoneNumber'>) => void;
+  setVerification: (data: Pick<OnboardingData, 'phoneNumber'>) => void;
   setBusinessInfo: (data: Pick<OnboardingData, 'businessName' | 'industry' | 'roleId' | 'currencyId'>) => void;
   setTerms: (terms: boolean) => void;
 
@@ -69,7 +68,6 @@ const initialState: OnboardingData = {
     postalCode: '',
     countryId: '',
   },
-  ssn: '',
   phoneNumber: '',
   businessName: '',
   industry: '',
@@ -132,7 +130,7 @@ export const useOnboardingStore = create<OnboardingState>()(
         case 4:
           return !!state.address;
         case 5:
-          return !!(state.ssn.length >= 9 && state.phoneNumber);
+          return !!state.phoneNumber;
         case 6:
           return !!(state.businessName && state.industry && state.currencyId && state.roleId);
         case 7:
@@ -144,6 +142,13 @@ export const useOnboardingStore = create<OnboardingState>()(
     }),
     {
       name: 'onboarding-storage',
+      // Version 1 removed the SSN. Browsers that saved data under version 0 still have it
+      // in localStorage; migrate drops it, and Zustand writes the cleaned state back.
+      version: 1,
+      migrate: (persistedState) => {
+        const { ssn: _removedSsn, ...rest } = (persistedState ?? {}) as Record<string, unknown>;
+        return rest as unknown as OnboardingState;
+      },
       storage: createJSONStorage(() => ({
         getItem: (key) => {
           const item = localStorage.getItem(key);
@@ -184,7 +189,6 @@ export const useOnboardingStore = create<OnboardingState>()(
         dateOfBirth: state.dateOfBirth,
         email: state.email,
         address: state.address,
-        ssn: state.ssn,
         phoneNumber: state.phoneNumber,
         businessName: state.businessName,
         industry: state.industry,

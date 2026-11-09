@@ -3,7 +3,8 @@ export type OnboardingStepHeaderProps = {
   totalSteps: number;
   title: string;
   subtitle: string;
-  onBack: () => void;
+  // Optional: the header hides its back button when omitted (e.g. on the first step)
+  onBack?: () => void;
   stepLabel?: string;
   showProgressBar?: boolean;
 }

@@ -113,16 +113,6 @@ export function formatCategory(category: string): string {
     .join(' ');
 }
 
-export function extractCustomerIdFromUrl(url: string) {
-  // Split the URL string by '/'
-  const parts = url.split('/');
-
-  // Extract the last part, which represents the customer ID
-  const customerId = parts[parts.length - 1];
-
-  return customerId;
-}
-
 export function encryptId(id: string) {
   return btoa(id);
 }
@@ -174,17 +164,15 @@ export function fillMissingDays(
     end: endDate,
   });
 
+  // Transaction dates include a time of day, so one calendar day can have several rows: sum them.
   const transactionsByDays = allDays.map((day) => {
-    const found = activeDays.find((d) => isSameDay(d.date, day));
+    const sameDay = activeDays.filter((d) => isSameDay(d.date, day));
 
-    if (!found){
-      return {
-        date: day,
-        income: 0,
-        expenses: 0,
-      };
-    }
-    return found;
+    return {
+      date: day,
+      income: sameDay.reduce((sum, d) => sum + d.income, 0),
+      expenses: sameDay.reduce((sum, d) => sum + d.expenses, 0),
+    };
   });
 
   return transactionsByDays;
@@ -225,30 +213,4 @@ export function formatPercentage(
 
   return result;
 
-}
-
-export function formatState(state: string): string {
-  const cleanState = state.trim().toUpperCase();
-
-  // If already 2 letters, return as is
-  if (cleanState.length === 2) {
-    return cleanState;
-  }
-
-  // Split by spaces, hyphens, or other separators
-  const words = cleanState
-    .split(/[\s\-']+/)
-    .filter(word => word.length > 0)
-    .filter(word => !['OF', 'THE', 'AND', 'DE', 'DA', 'DU', 'LA', 'LE', 'DES', 'LES'].includes(word));
-
-  if (words.length >= 2) {
-    // Take first letter of first two words
-    return words[0].charAt(0) + words[1].charAt(0);
-  } else if (words.length === 1) {
-    // Single word: take first two characters
-    return words[0].substring(0, 2);
-  }
-
-  // Fallback: first two characters of original cleaned input
-  return cleanState.substring(0, 2);
 }

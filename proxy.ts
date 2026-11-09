@@ -5,17 +5,18 @@ const privateRoutesPrefix = ['/dashboard'];
 const adminRoutesPrefix = ['/admin'];
 const apiRoutesPrefix = ['/api'];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
-  // Skip middleware processing for API routes
+  // Skip proxy processing for API routes
   if (apiRoutesPrefix.some(prefix => path.startsWith(prefix))) {
     return NextResponse.next();
   }
 
-  const response = (await middlewareAuth(request)) ?? NextResponse.next();
+  const response = (await proxyAuth(request)) ?? NextResponse.next();
 
-  updateUserSessionExpiration({
+  // Awaited so the refreshed session cookie is set before the response is returned
+  await updateUserSessionExpiration({
     set: (key, value, options) => {
       response.cookies.set({ ...options, name: key, value});
     },
@@ -25,7 +26,7 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-async function middlewareAuth(request: NextRequest) {
+async function proxyAuth(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   const compatibleCookies: Pick<Cookies, 'get'> = {

@@ -43,8 +43,12 @@ async function _getCurrentUser({
 
   if (withFullUser) {
     const fullUser = await getUserFromDb(user.id);
-    // This should never happen
-    if (fullUser == null) throw new Error('User not found in database');
+    // The session can outlive the user (e.g. an expired demo that was cleaned up):
+    // treat that as signed out instead of throwing on every page.
+    if (fullUser == null) {
+      if (redirectIfNotFound) return redirect('/sign-in');
+      return null;
+    }
     return fullUser;
   }
 
@@ -65,8 +69,6 @@ function getUserFromDb(id: string) {
 	  email: true,
 	  phoneNumber: true,
 	  profilePhotoUrl: true,
-	  dwollaCustomerUrl: true,
-	  dwollaCustomerId: true,
 	  address: {
         select: {
           id: true,

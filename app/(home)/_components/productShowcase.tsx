@@ -22,7 +22,8 @@ const ProductShowcase = () => {
             alt="Product Image"
             width={1040}
             height={666}
-            className='rounded-xl'
+            // h-auto keeps the aspect ratio when CSS changes the width
+            className='rounded-xl h-auto'
           />
         </div>
       </div>

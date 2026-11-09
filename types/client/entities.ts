@@ -59,9 +59,6 @@ export type User = {
 	email: string;
 	address: Address;
 	phoneNumber: string;
-
-	dwollaCustomerUrl: string;
-	dwollaCustomerId: string;
 	profilePhotoUrl?: string | null;
 
 	roleId: string;
@@ -92,7 +89,7 @@ export enum BusinessIndustries {
 }
 
 // =================== PLAID ===========================
+// No `user`: the server action reads the signed-in user from the session
 export type ExchangePublicTokenProps = {
   publicToken: string;
-  user: User;
 }

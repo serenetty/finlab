@@ -21,8 +21,6 @@ const Header = () => {
     categories: 'Organize and categorize your spending patterns',
     transactions: 'Complete history of your financial transactions',
     'transaction-history': 'View and analyze your complete transaction history',
-    'transfer-funds': 'Send money securely between accounts and contacts',
-    'payment-transfer': 'Transfer funds securely to any destination',
     sales: 'Track your revenue and sales performance',
     'connect-bank': 'Connect your bank accounts for automatic sync',
     settings: 'Customize your preferences and account settings',

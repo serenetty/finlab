@@ -7,14 +7,12 @@ import { useForm } from 'react-hook-form';
 import z from 'zod';
 import { useOnboardingStore } from '../../store';
 import { useEffect } from 'react';
-import CustomInput from '@/components/shared/customInput/customInput';
 import OnboardingStepHeader from '@/app/(auth)/onboarding/_components/step-header/step-header';
 import { ArrowRight } from 'lucide-react';
 import CustomButton from '@/components/shared/customButton/customButton';
 import PhoneInput from '@/components/shared/phone-number-input/phone-number-input';
 
 const onboardingVerificationSchema = onboardingSchema.pick({
-  ssn: true,
   phoneNumber: true,
 });
 
@@ -27,7 +25,6 @@ export default function OnboardingVerificationForm() {
 
   const {
     setVerification,
-    ssn,
     phoneNumber,
   } = useOnboardingStore();
 
@@ -36,8 +33,7 @@ export default function OnboardingVerificationForm() {
     resolver: zodResolver(onboardingVerificationSchema),
     mode: 'onChange',
     defaultValues: {
-      ssn: ssn || '',
-	  phoneNumber: phoneNumber || '',
+      phoneNumber: phoneNumber || '',
     },
   });
 
@@ -53,7 +49,6 @@ export default function OnboardingVerificationForm() {
   }, [address, router]);
 
   const onSubmit = (data: OnboardingVerificationSchema) => {
-    console.log('Form submitted with data:', data);
     setVerification(data);
     router.push('/onboarding/business-info');
   };
@@ -67,22 +62,14 @@ export default function OnboardingVerificationForm() {
       <OnboardingStepHeader
         currentStep={5}
         totalSteps={totalSteps}
-        title='Verification'
-        subtitle='Provide your verification details'
+        title='Phone number'
+        subtitle='How can we reach you about your account?'
         onBack={handleBack}
       />
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-6'>
-
-          <CustomInput
-            label='Social Security Number (SSN)'
-            placeholder='Enter your SSN'
-            control={form.control}
-            name='ssn'
-            required
-		  />
-		 <FormField
+          <FormField
 		  control={form.control}
 		  name="phoneNumber"
 		  render={({ field }) => (

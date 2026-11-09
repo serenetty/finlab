@@ -2,6 +2,7 @@ import React from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { ArrowRightIcon } from '@/components/assets/icons/arrowRightIcon';
+import DemoButton from '@/components/shared/demoButton/demoButton';
 
 const Hero = () => {
   return (
@@ -20,6 +21,7 @@ const Hero = () => {
               <Button variant='default'>
 				Get for free
               </Button>
+              <DemoButton />
               <Button variant='text' className='gap-1'>
             	<span>Learn more</span>
 		    	<ArrowRightIcon className='size-5'/>

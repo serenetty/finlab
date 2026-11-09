@@ -11,30 +11,33 @@ const PlaidLink = ({ user, variant } : PlaidLinkProps) => {
   const router = useRouter();
 
   const [token, setToken] = useState('');
+  // Depend on the id, not the user object: a new object on each render re-ran the effect
+  const userId = user?.id;
 
   useEffect(() => {
-    const getLinkToken = async () => {
-      if (user) {
-        const data = await createLinkToken(user);
-        setToken(data?.linkToken);
-      }
+    if (!userId) return;
+    let cancelled = false;
+    // The server identifies the user from the session, so nothing user-related is sent
+    createLinkToken()
+      .then((data) => {
+        if (!cancelled) setToken(data.linkToken ?? '');
+      })
+      .catch((error) => console.error('Could not prepare "Connect bank":', error));
+    return () => {
+      cancelled = true;
     };
-    getLinkToken();
-  }, [user]);
+  }, [userId]);
 
   const onSuccess = useCallback<PlaidLinkOnSuccess>(async (public_token: string) => {
     if (!public_token) {
 	  console.error('No public token received');
 	  return;
     }
-    await exchangePublicToken({
-      publicToken: public_token,
-      user
-    });
+    await exchangePublicToken({ publicToken: public_token });
 
     router.push('/dashboard');
     router.refresh();
-  }, [user, router]);
+  }, [router]);
 
   const config: PlaidLinkOptions ={
     token,
@@ -45,23 +48,30 @@ const PlaidLink = ({ user, variant } : PlaidLinkProps) => {
   return (
     <>
       { variant === 'primary' ?
-        (<Button
-          onClick={() => open()}
-		  disabled={!ready}
-          variant='default'
-		  className='plaidlink-primary'
-		  >
-			Connect bank
-        </Button>)
+        (<div className='flex flex-col gap-2'>
+          <Button
+            onClick={() => open()}
+            disabled={!ready}
+            variant='default'
+            className='plaidlink-primary'
+          >
+            Connect bank
+          </Button>
+          {/* lib/plaid.ts always uses Plaid's sandbox, which only accepts its test login */}
+          <p className='text-xs text-gray-500'>
+            Sandbox mode: pick any bank and sign in with <code>user_good</code> / <code>pass_good</code>.
+          </p>
+        </div>)
         : variant === 'ghost' ?
-          <Button onClick={() => open()} variant='ghost' className='plaidlink-ghost'>
+          <Button onClick={() => open()} disabled={!ready} variant='ghost' className='plaidlink-ghost'>
             <ConnectBankIcon />
             <p className='hidden text-base font-semibold text-secondary-500 xl:block'>
 				Connect bank
             </p>
           </Button>
           : (
-            <button onClick={() => open()}>
+            // Disabled until a link token exists (none when Plaid isn't configured)
+            <button onClick={() => open()} disabled={!ready} className='disabled:opacity-50'>
 			  <p>
 				Connect bank
 			  </p>

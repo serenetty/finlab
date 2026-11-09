@@ -474,18 +474,8 @@ export async function seedCountries() {
   }
 }
 
-// Helper function to get currency by code
-export async function getCurrencyByCode(code: string) {
-  return await prisma.currency.findUnique({
-    where: { code },
-  });
-}
-
-// Helper function to get default currency (USD)
-export async function getDefaultCurrency() {
-  return await getCurrencyByCode('USD');
-}
-
+// Note: this file runs main() when imported, so app code must never import from it.
+// The currency helpers that used to be here now live in lib/currency.ts.
 main()
   .catch((e) => {
     console.error(e);

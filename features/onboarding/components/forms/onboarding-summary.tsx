@@ -1,11 +1,10 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useOnboardingStore } from '../../store';
 import { completeOnboarding } from '@/lib/actions/user.actions';
 import CustomButton from '@/components/shared/customButton/customButton';
 import { CheckCircle, Shield } from 'lucide-react';
-import { AppError } from '@/lib/errors/appError';
 import OnboardingStepHeader from '@/app/(auth)/onboarding/_components/step-header/step-header';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -13,6 +12,9 @@ const OnboardingCompletionStep = () => {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Set once the account exists: clearing the wizard data must not trigger the
+  // "incomplete data" redirect below (it used to bounce new users back to step 5)
+  const completedRef = useRef(false);
 
   const businessName = useOnboardingStore((state) => state.businessName);
   const industry = useOnboardingStore((state) => state.industry);
@@ -28,6 +30,7 @@ const OnboardingCompletionStep = () => {
 
   useEffect(() => {
     if (!useOnboardingStore.persist.hasHydrated()) return;
+    if (completedRef.current) return;
 
     if (!businessName || !industry || !currencyId || !roleId) {
       console.warn('Business info incomplete, redirecting to business-info form.');
@@ -58,7 +61,6 @@ const OnboardingCompletionStep = () => {
         password: onboardingData.password,
         confirmPassword: onboardingData.confirmPassword,
         address: onboardingData.address,
-        ssn: onboardingData.ssn,
         phoneNumber: onboardingData.phoneNumber,
         businessName: onboardingData.businessName,
         industry: onboardingData.industry,
@@ -67,22 +69,22 @@ const OnboardingCompletionStep = () => {
         terms: true,
       };
 
-      console.log('Submitting onboarding data:', submissionData);
-
       const result = await completeOnboarding(submissionData);
 
       if (result.success) {
+        completedRef.current = true;
+        // Navigate first, then clear the saved wizard data. replace(): going back
+        // shouldn't return to an emptied summary page.
+        router.replace('/dashboard');
         resetStore();
-        router.push('/dashboard');
+      } else {
+        // The server action returns its error message (thrown errors lose it)
+        setError(result.error);
       }
     } catch (error) {
+      // Only network failures and similar end up here
       console.error('Error completing onboarding:', error);
-
-      if (error instanceof AppError) {
-        setError(error.message);
-      } else {
-        setError('An unexpected error occurred. Please try again.');
-      }
+      setError('Could not reach the server. Please check your connection and try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -144,6 +146,12 @@ const OnboardingCompletionStep = () => {
               Your account will be created and you&apos;ll be automatically signed in to access your dashboard
             </p>
           </div>
+
+          {error && (
+            <div role="alert" className="mt-6 p-3 bg-red-50 border border-red-200 rounded-md">
+              <p className="text-sm text-red-600">{error}</p>
+            </div>
+          )}
 
           <div className="mt-6">
             <CustomButton

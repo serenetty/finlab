@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import CustomInput from '@/components/shared/customInput/customInput';
+import DemoButton from '@/components/shared/demoButton/demoButton';
 import { LoaderIcon } from '@/components/assets/icons/loaderIcon';
 import { signIn } from '@/lib/actions/user.actions';
 
@@ -37,13 +38,16 @@ const SignInForm = () => {
 
     try {
       const result = await signIn(data);
-      if (result?.success) {
+      if (result.success) {
         router.refresh();
         router.push('/dashboard');
+      } else {
+        setError(result.error);
       }
-    } catch (error: any) {
+    } catch (error) {
+      // Only network failures and similar end up here
       console.error('Error during sign in:', error);
-      setError(error?.message || 'An error occurred during sign in');
+      setError('Could not reach the server. Please check your connection and try again.');
     } finally {
       setIsLoading(false);
     }
@@ -106,6 +110,18 @@ const SignInForm = () => {
               </div>
             </form>
           </Form>
+
+          <div className="flex flex-col gap-2 mt-6">
+            <div className="flex items-center gap-3 text-xs text-gray-500">
+              <span className="h-px flex-1 bg-gray-200" />
+              or
+              <span className="h-px flex-1 bg-gray-200" />
+            </div>
+            <DemoButton className="w-full" />
+            <p className="text-xs text-gray-500 text-center">
+              Explore a private account with a year of simulated data. No sign-up needed.
+            </p>
+          </div>
         </div>
       </div>
 

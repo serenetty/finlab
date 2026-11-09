@@ -17,7 +17,9 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    domains: ['flagcdn.com'],
+    remotePatterns: [{ protocol: 'https', hostname: 'flagcdn.com' }],
+    // Next.js 16 only allows quality 75 by default; app/(auth)/layout.tsx uses quality={100}
+    qualities: [75, 100],
   },
 };
 

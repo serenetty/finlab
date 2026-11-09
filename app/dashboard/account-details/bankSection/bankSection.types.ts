@@ -1,5 +1,4 @@
-import { Account } from '@/types/client/entities';
-import { User } from '@/types/client/user';
+import { Account, User } from '@/types/client/entities';
 
 export type BankSectionProps = {
 	user: User;

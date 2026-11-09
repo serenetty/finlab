@@ -22,6 +22,35 @@ import {
 } from '@/types/api/transactions';
 import { GetApiVariables } from '@/types/api/common';
 
+// Rejects the request (403) unless every given account and category belongs to the business.
+// Without this, a client could attach transactions to another business's account or category.
+async function assertOwnedByBusiness(
+  businessId: string,
+  {
+    accountIds = [],
+    categoryIds = [],
+  }: { accountIds?: (string | undefined)[]; categoryIds?: (string | undefined)[] }
+) {
+  const uniqueAccountIds = [...new Set(accountIds.filter((id): id is string => !!id))];
+  const uniqueCategoryIds = [...new Set(categoryIds.filter((id): id is string => !!id))];
+
+  const [accountCount, categoryCount] = await Promise.all([
+    uniqueAccountIds.length > 0
+      ? prisma.account.count({ where: { id: { in: uniqueAccountIds }, businessId } })
+      : 0,
+    uniqueCategoryIds.length > 0
+      ? prisma.category.count({ where: { id: { in: uniqueCategoryIds }, businessId } })
+      : 0,
+  ]);
+
+  if (accountCount !== uniqueAccountIds.length) {
+    throw new HTTPException(403, { message: 'Account does not belong to this business' });
+  }
+  if (categoryCount !== uniqueCategoryIds.length) {
+    throw new HTTPException(403, { message: 'Category does not belong to this business' });
+  }
+}
+
 // Main transactions router
 export const transactionsRouter = new Hono<{
   Variables: GetApiVariables;
@@ -161,7 +190,10 @@ export const transactionsRouter = new Hono<{
 
       const body = c.req.valid('json');
 
-	  console.log('Creating transaction with body:', body);
+      await assertOwnedByBusiness(businessId, {
+        accountIds: [body.accountId],
+        categoryIds: [body.categoryId],
+      });
 
       const transaction = await prisma.transaction.create({
         data: {
@@ -213,6 +245,12 @@ export const transactionsRouter = new Hono<{
         return c.json({ error: "Transaction doesn't exist"}, 404);
       }
 
+      // The update may move the transaction to another account or category
+      await assertOwnedByBusiness(businessId, {
+        accountIds: [body.accountId],
+        categoryIds: [body.categoryId],
+      });
+
       const updatedTransaction = await prisma.transaction.update({
         where: {
           id: id,
@@ -249,6 +287,11 @@ export const transactionsRouter = new Hono<{
       }
 
       try {
+        // Accounts are checked inside the transaction below; categories are checked here
+        await assertOwnedByBusiness(businessId, {
+          categoryIds: transactionsData.map(t => t.categoryId),
+        });
+
         const result = await prisma.$transaction(async (tx) => {
         // First, verify all accounts belong to the business
           const accountIds = [...new Set(transactionsData.map(t => t.accountId))];

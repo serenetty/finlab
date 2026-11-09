@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useMemo, useState, useCallback, useEffect } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { CalendarDatePickerProps } from './calendar-date-picker.types';
 
 const MONTHS: readonly string[] = [
@@ -56,13 +56,17 @@ const CalendarDatePicker = ({
     return initDate.getFullYear();
   });
 
-  // Sync display state when value changes externally
-  useEffect(() => {
-    if (value && value instanceof Date) {
+  // Sync the displayed month/year when `value` changes from outside. Adjusting state during
+  // render (compared with the previous value) avoids the extra render an effect would cause.
+  const valueTime = value instanceof Date ? value.getTime() : undefined;
+  const [prevValueTime, setPrevValueTime] = useState(valueTime);
+  if (valueTime !== prevValueTime) {
+    setPrevValueTime(valueTime);
+    if (value instanceof Date) {
       setDisplayMonth(value.getMonth());
       setDisplayYear(value.getFullYear());
     }
-  }, [value]);
+  }
 
   const currentYear: number = new Date().getFullYear();
 

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Hono } from 'hono';
 
 import z from 'zod';
@@ -156,7 +157,9 @@ export const accountsRouter = new Hono<{
           name: body.name,
           currencyId: body.currencyId,
           bankId: body.bankId,
-		  shareableId: encryptId(body.name),
+          // Unique across all businesses, so it can't come from the name: two businesses
+          // creating "Checking" would collide
+          shareableId: encryptId(randomUUID()),
           businessId,
         },
       });

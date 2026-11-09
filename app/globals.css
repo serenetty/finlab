@@ -288,32 +288,6 @@
 		@apply flex-center flex-col gap-2 rounded-md bg-white/20 px-4 py-2 text-white;
 	}
 
-	/* Payment Transfer */
-	  /* Payment Transfer */
-	.payment-transfer {
-		@apply no-scrollbar flex flex-col overflow-y-scroll md:max-h-screen;
-	}
-
-	.payment-transfer_form-item {
-		@apply flex w-full max-w-[850px] flex-col gap-3 md:flex-row lg:gap-8;
-	}
-
-	.payment-transfer_form-content {
-		@apply flex w-full max-w-[280px] flex-col gap-2;
-	}
-
-	.payment-transfer_form-details {
-		@apply flex flex-col gap-1 border-t border-secondary-200 pb-5 pt-6;
-	}
-
-	.payment-transfer_btn-box {
-		@apply mt-5 flex w-full max-w-[850px] gap-3 border-secondary-200 py-5;
-	}
-
-	.payment-transfer_btn {
-		@apply text-sm w-full bg-primary-500 font-semibold text-white;
-	}
-
 	.input-class {
 		@apply rounded-lg border border-gray-300 text-gray-900 placeholder:text-gray-500;
 	}

@@ -1,22 +1,65 @@
 'use server';
 
-import { CountryCode, LinkTokenCreateRequest, ProcessorTokenCreateRequest, ProcessorTokenCreateRequestProcessorEnum, Products } from 'plaid';
+import { CountryCode, LinkTokenCreateRequest, Products } from 'plaid';
+import type { Prisma } from '@prisma/client';
 import { plaidClient } from '../plaid';
 import { prisma } from '../prisma';
 import { revalidatePath } from 'next/cache';
-import { addMultipleAccountsFromPlaid } from './dwolla.actions';
 import { AppError } from '../errors/appError';
-import { encryptId, parseStringify } from '../utils';
-import { getDefaultCurrency } from '@/prisma/seed';
-import { ExchangePublicTokenProps, User } from '@/types/client/entities';
+import { convertAmountToMiliunits, encryptId, parseStringify } from '../utils';
+import { getDefaultCurrency } from '@/lib/currency';
+import { getCurrentUser } from '@/app/(auth)/_lib/currentUser';
+import { ExchangePublicTokenProps } from '@/types/client/entities';
 
-export const createLinkToken = async (user: User) => {
+// Server actions can be called by any client with any arguments, so the user always comes
+// from the session cookie, never from a parameter.
+async function requireSessionUser() {
+  const user = await getCurrentUser({ withFullUser: true });
+  if (!user) {
+    throw new AppError('UNAUTHORIZED', 'You must be signed in', 401);
+  }
+  return user;
+}
+
+// Name of the institution behind a Plaid item, for the Bank row. Optional: falls back
+// to a generic name if Plaid doesn't return one.
+async function getInstitution(accessToken: string) {
+  try {
+    const { data: itemData } = await plaidClient.itemGet({ access_token: accessToken });
+    const institutionId = itemData.item.institution_id;
+    if (!institutionId) return { id: null, name: 'Linked bank' };
+
+    const { data } = await plaidClient.institutionsGetById({
+      institution_id: institutionId,
+      country_codes: [CountryCode.Us],
+    });
+    return { id: institutionId, name: data.institution.name };
+  } catch (error) {
+    console.error('Could not look up the Plaid institution:', error);
+    return { id: null, name: 'Linked bank' };
+  }
+}
+
+// Never throws: the "Connect bank" buttons call this on every dashboard load, and a thrown
+// error made React remount them and call it again in an endless loop. Without a token the
+// buttons are simply disabled.
+export const createLinkToken = async (): Promise<{ linkToken: string | null }> => {
+  if (!process.env.PLAID_CLIENT_ID || !process.env.PLAID_SECRET) {
+    return { linkToken: null };
+  }
+
+  const user = await getCurrentUser({ withFullUser: true });
+  if (!user) {
+    return { linkToken: null };
+  }
+
   const tokenParams: LinkTokenCreateRequest = {
     user: {
       client_user_id: user.id,
     },
     client_name: `${user.firstName} ${user.lastName}`,
-    products: ['auth', 'transactions'] as Products[],
+    // Only transactions: 'auth' (account/routing numbers) was needed for Dwolla transfers
+    products: ['transactions'] as Products[],
     language: 'en',
     country_codes: ['US'] as CountryCode[],
     client_id: process.env.PLAID_CLIENT_ID as string,
@@ -25,20 +68,19 @@ export const createLinkToken = async (user: User) => {
 
   try {
     const response = await plaidClient.linkTokenCreate(tokenParams);
-    return parseStringify({
-      linkToken: response.data.link_token
-    });
-
+    return { linkToken: response.data.link_token };
   } catch (error) {
-    console.error('Plaid API Error: ', error);
-    throw new AppError('CREATE_LINK_TOKEN_FAILED', 'Failed to create link token', 500);
+    // One line with Plaid's reason, not the whole HTTP error object
+    const details = (error as { response?: { data?: { error_code?: string; error_message?: string } } }).response?.data;
+    console.error('Plaid link token request failed:', details?.error_code ?? '', details?.error_message ?? String(error));
+    return { linkToken: null };
   }
 };
 
-export const exchangePublicToken = async ({
-  publicToken,
-  user
-}: ExchangePublicTokenProps) => {
+export const exchangePublicToken = async ({ publicToken }: ExchangePublicTokenProps) => {
+  // Outside the try so an unauthenticated call reports UNAUTHORIZED, not a generic failure
+  const user = await requireSessionUser();
+
   try {
     // Exchange public token for access token and item ID
     const response = await plaidClient.itemPublicTokenExchange({
@@ -49,11 +91,24 @@ export const exchangePublicToken = async ({
       throw new AppError('EXCHANGE_PUBLIC_TOKEN_FAILED', 'Failed to exchange public token', 500);
     }
 
+    // The access token is a long-lived credential for the user's bank data: never log it
     const accessToken = response.data.access_token;
     const itemId = response.data.item_id;
 
-    console.log(`Access Token: ${accessToken}`);
-    console.log(`Item ID: ${itemId}`);
+    // Accounts must reference a real Bank row; one per Plaid item
+    const institution = await getInstitution(accessToken);
+    const bank = await prisma.bank.upsert({
+      where: { plaidId: itemId },
+      update: {},
+      create: {
+        name: institution.name,
+        code: `PLAID-${itemId}`,
+        source: 'PLAID',
+        plaidId: itemId,
+        institutionId: institution.id,
+        institutionName: institution.name,
+      },
+    });
 
     // Get account information from Plaid using the access token
     const accountsResponse = await plaidClient.accountsGet({
@@ -61,41 +116,6 @@ export const exchangePublicToken = async ({
     });
 
     const accountsData = accountsResponse.data.accounts;
-
-    console.log('Accounts data from Plaid:', accountsData);
-
-    // ===== NEW: Create funding sources for ALL accounts =====
-    const plaidAccountsForDwolla = [];
-
-    for (const account of accountsData) {
-      // Create processor token for each account
-      const request: ProcessorTokenCreateRequest = {
-        access_token: accessToken,
-        account_id: account.account_id,
-        processor: 'dwolla' as ProcessorTokenCreateRequestProcessorEnum,
-      };
-
-      const processorTokenResponse = await plaidClient.processorTokenCreate(request);
-      const processorToken = processorTokenResponse.data.processor_token;
-
-      plaidAccountsForDwolla.push({
-        processorToken,
-        accountOfficialName: account.official_name || '',
-        accountName: account.name,
-        accountType: account.type,
-        accountId: account.account_id,
-      });
-    }
-
-    // Use the new function to create multiple funding sources
-    const fundingSourceUrls = await addMultipleAccountsFromPlaid(
-      user.dwollaCustomerId,
-      plaidAccountsForDwolla
-    );
-
-    const fundingSourceMap = new Map(
-      fundingSourceUrls.map(url => [url.accountId, url.fundingSourceUrl])
-    );
 
     const currencyCodes = [...new Set(accountsData.map(account =>
       account.balances.iso_currency_code || 'USD'
@@ -108,7 +128,8 @@ export const exchangePublicToken = async ({
     const defaultCurrency = await getDefaultCurrency();
     const currencyMap = new Map(currencies.map(c => [c.code, c.id]));
 
-    const data = accountsData.map((account) => {
+    // Typed explicitly so TypeScript rejects fields the Account model doesn't have
+    const data: Prisma.AccountCreateManyInput[] = accountsData.map((account) => {
       const currencyCode = account.balances.iso_currency_code || 'USD';
       const currencyId = currencyMap.get(currencyCode) || defaultCurrency?.id;
 
@@ -122,18 +143,17 @@ export const exchangePublicToken = async ({
         officialName: account.official_name || '',
         type: account.type,
         subtype: account.subtype,
+        mask: account.mask,
+        source: 'PLAID',
         plaidId: account.account_id,
-        accessToken,
-        fundingSourceUrl: fundingSourceMap.get(account.account_id),
+        // Whole currency units, like the rest of the app's balances
+        currentBalance: Math.round(account.balances.current ?? 0),
+        availableBalance: Math.round(account.balances.available ?? account.balances.current ?? 0),
         shareableId: encryptId(account.account_id),
-        bankId: itemId,
+        bankId: bank.id,
         currencyId,
       };
     });
-
-    console.log('dwolla plaid accounts:', plaidAccountsForDwolla);
-
-    console.log('Accounts created:', data);
 
     const result = await prisma.account.createMany({
       data: data,
@@ -144,13 +164,14 @@ export const exchangePublicToken = async ({
 	  throw new AppError('CREATE_ACCOUNT_FAILED', 'Failed to create accounts', 500);
     }
 
+    // Scoped to this business: createMany skips accounts that already exist, and a Plaid
+    // account linked by another business must not receive this user's transactions
     const createdAccounts = await prisma.account.findMany({
       where: {
-        plaidId: { in: accountsData.map(a => a.account_id) }
+        businessId: user.businessId,
+        plaidId: { in: accountsData.map(a => a.account_id) },
       }
     });
-
-    console.log('Created accounts:', createdAccounts);
 
     // Fetch transactions for the last 30 days
     const startDate = new Date();
@@ -165,8 +186,13 @@ export const exchangePublicToken = async ({
 
     const transactions = transactionsResponse.data.transactions;
 
-    // Create account records for each account
+    // Map Plaid account ids to our account ids, so each transaction gets a valid accountId
     const plaidToDbIdMap: Record<string, string> = {};
+    for (const account of createdAccounts) {
+      if (account.plaidId) {
+        plaidToDbIdMap[account.plaidId] = account.id;
+      }
+    }
 
     // Create categories from Plaid transactions and get category mapping
     const categoryMap: Record<string, string> = {};
@@ -178,38 +204,35 @@ export const exchangePublicToken = async ({
       }
     });
 
-    // Create categories in database
+    // Find or create each category within this user's business
     for (const categoryName of uniqueCategories) {
-      const existingCategory = await prisma.category.findFirst({
+      const category = await prisma.category.upsert({
         where: {
-          name: categoryName,
-        }
+          name_businessId: { name: categoryName, businessId: user.businessId },
+        },
+        update: {},
+        create: { name: categoryName, businessId: user.businessId },
       });
-
-      if (!existingCategory) {
-        const newCategory = await prisma.category.create({
-          data: {
-            name: categoryName,
-          },
-        });
-        categoryMap[categoryName] = newCategory.id;
-      } else {
-        categoryMap[categoryName] = existingCategory.id;
-      }
+      categoryMap[categoryName] = category.id;
     }
 
     // Prepare all transactions for insertion
-    const transactionsToInsert = transactions.map((tx) => ({
-      accountId: plaidToDbIdMap[tx.account_id],
-      name: tx.name,
-      amount: Math.round(tx.amount * 100), // Convert to cents (Int)
-      payee: tx.merchant_name || tx.name, // Add required payee field
-      date: new Date(tx.date), // Add required date field
-      paymentChannel: tx.payment_channel || 'online',
-      pending: tx.pending,
-      image: tx.logo_url,
-      categoryId: tx.personal_finance_category?.primary ? categoryMap[tx.personal_finance_category.primary] : null,
-    }));
+    const transactionsToInsert = transactions
+      // Skip transactions whose account was not saved
+      .filter((tx) => plaidToDbIdMap[tx.account_id])
+      .map((tx) => ({
+        accountId: plaidToDbIdMap[tx.account_id],
+        name: tx.name,
+        // The app stores milliunits with expenses negative. Plaid uses positive for money
+        // leaving the account, so flip the sign.
+        amount: convertAmountToMiliunits(-tx.amount),
+        payee: tx.merchant_name || tx.name, // Add required payee field
+        date: new Date(tx.date), // Add required date field
+        paymentChannel: tx.payment_channel || 'online',
+        pending: tx.pending,
+        image: tx.logo_url,
+        categoryId: tx.personal_finance_category?.primary ? categoryMap[tx.personal_finance_category.primary] : null,
+      }));
 
     // Insert all transactions
     const transactionCreateResult = await prisma.transaction.createMany({
@@ -226,7 +249,7 @@ export const exchangePublicToken = async ({
 
     return parseStringify({
       publicTokenExchange: 'complete',
-      fundingSourcesCreated: fundingSourceUrls.length,
+      accountsLinked: createdAccounts.length,
     });
   } catch (error) {
     console.error('An error occurred while exchanging token:', error);

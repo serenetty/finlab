@@ -1,19 +1,10 @@
-import { defineConfig } from 'eslint/config';
-import { FlatCompat } from '@eslint/eslintrc';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
+import { defineConfig, globalIgnores } from 'eslint/config';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import prettier from 'eslint-config-prettier/flat';
 
 export default defineConfig([
-  ...compat.config({
-    extends: ['next/core-web-vitals','prettier'],
-  }),
+  ...nextVitals,
+  prettier,
 
   {
     rules: {
@@ -21,8 +12,8 @@ export default defineConfig([
       quotes: ['error', 'single', { avoidEscape: true }],
       semi: ['error', 'always'],
       indent: ['warn', 2],
-	  'prefer-arrow-callback': ['error'],
-	  'prefer-template': ['error'],
+      'prefer-arrow-callback': ['error'],
+      'prefer-template': ['error'],
       'class-methods-use-this': 'warn',
       'eol-last': ['warn', 'always'],
       'no-unused-expressions': ['warn'],
@@ -39,4 +30,13 @@ export default defineConfig([
     },
   },
 
+  // Replaces eslint-config-next's default ignores, so they are repeated here
+  globalIgnores([
+    '.next/**',
+    'out/**',
+    'build/**',
+    'next-env.d.ts',
+    'generated/**',
+    'prisma/generated/**',
+  ]),
 ]);

@@ -1,8 +1,11 @@
-ignoredBuiltDependencies:
-  - '@prisma/client'
-  - '@prisma/engines'
-  - '@tailwindcss/oxide'
-  - esbuild
-  - prisma
-  - sharp
-  - unrs-resolver
+# pnpm 11+ replaced `ignoredBuiltDependencies` with `allowBuilds`.
+# `false` = never run this package's install script (same as the old ignore list).
+# Prisma's engines are still fetched by `prisma generate`, which runs in the `postinstall` script.
+allowBuilds:
+  '@prisma/client': false
+  '@prisma/engines': false
+  '@tailwindcss/oxide': false
+  esbuild: false
+  prisma: false
+  sharp: false
+  unrs-resolver: false

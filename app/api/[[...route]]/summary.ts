@@ -191,7 +191,6 @@ export const summaryRouter = new Hono<{
 			SUM(CASE WHEN t.amount < 0 THEN ABS(t.amount) ELSE 0 END) as expenses
 		FROM transactions t
 		INNER JOIN accounts a ON t."accountId" = a."id"
-		INNER JOIN categories c ON t."categoryId" = c.id
 		WHERE
 			a."businessId" = ${businessId}
 			AND t.date >= ${startDate}

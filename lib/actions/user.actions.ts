@@ -7,8 +7,6 @@ import { signInSchema } from '@/app/(auth)/_lib/schema';
 import { comparePasswords, generateSalt, hashPassword } from '@/app/(auth)/_lib/utils/passwordHasher';
 import { removeUserFromSession } from '@/app/(auth)/_lib/utils/session/session';
 import { AppError } from '../errors/appError';
-import { createDwollaCustomer, deactivateDwollaCustomer } from './dwolla.actions';
-import { extractCustomerIdFromUrl, formatState } from '../utils';
 import { createUserSession } from '@/app/(auth)/_lib/utils/session/createUserSession';
 import { LoginParams } from '@/types/client/entities';
 import { onboardingSchema, OnboardingSchema } from '@/features/onboarding/schema';
@@ -38,17 +36,33 @@ function mapToBusinessIndustry(industry: string): BusinessIndustry {
   return mappedIndustry;
 }
 
+type ActionResult = { success: true } | { success: false; error: string };
+
+// Errors thrown in a server action reach the browser without their class, and in production
+// without their message, so the page could only ever say "unexpected error". Expected
+// failures are therefore returned as values instead of thrown.
+function toFailure(error: unknown, fallback: string): { success: false; error: string } {
+  if (error instanceof AppError) {
+    return { success: false, error: error.message };
+  }
+  console.error(`${fallback}:`, error);
+  // Show the real cause while developing; keep internals private in production
+  const detail = process.env.NODE_ENV === 'development' && error instanceof Error ? ` (${error.message})` : '';
+  return { success: false, error: `${fallback}${detail}` };
+}
+
 // ================ SIGN IN ================
 
-export async function signIn(unsafeData: LoginParams) {
-  console.log('🚀 SignIn server action called');
-  console.log('📧 Email:', unsafeData.email);
+// One message for unknown email and wrong password, so the form doesn't reveal which
+// email addresses have accounts
+const INVALID_LOGIN = 'Invalid email or password';
 
+export async function signIn(unsafeData: LoginParams): Promise<ActionResult> {
   try {
     const { success, data } = signInSchema.safeParse(unsafeData);
 
     if (!success) {
-      throw new AppError('INVALID_CREDENTIALS', 'Invalid email or password', 400);
+      throw new AppError('INVALID_CREDENTIALS', INVALID_LOGIN, 400);
     }
 
     const user = await prisma.user.findFirst({
@@ -64,7 +78,7 @@ export async function signIn(unsafeData: LoginParams) {
     });
 
     if (user == null) {
-      throw new AppError('USER_NOT_FOUND', 'User not found', 404);
+      throw new AppError('INVALID_CREDENTIALS', INVALID_LOGIN, 400);
     }
 
     const isCorrectPassword = await comparePasswords({
@@ -74,7 +88,7 @@ export async function signIn(unsafeData: LoginParams) {
     });
 
     if (!isCorrectPassword) {
-      throw new AppError('INVALID_CREDENTIALS', 'Invalid password', 400);
+      throw new AppError('INVALID_CREDENTIALS', INVALID_LOGIN, 400);
     }
 
     await createUserSession({
@@ -86,24 +100,21 @@ export async function signIn(unsafeData: LoginParams) {
     return { success: true };
 
   } catch (error) {
-    console.error('Error during sign in:', error);
-
-    // Re-throw the error so it gets caught by the client
-    throw error;
+    return toFailure(error, 'Could not sign in');
   }
 }
 
 // ================ SIGN UP ================
-export async function completeOnboarding(unsafeData: OnboardingSchema) {
-  let dwollaCustomerUrl;
-
+export async function completeOnboarding(unsafeData: OnboardingSchema): Promise<ActionResult> {
   try {
     // Validate the data
     const { success, data, error } = onboardingSchema.safeParse(unsafeData);
 
     if (!success) {
-      console.error('Validation errors:', error.errors);
-      throw new AppError('VALIDATION_ERROR', 'Invalid onboarding data', 400);
+      // Name the failing fields (never their values) so the problem can be found
+      const fields = [...new Set(error.issues.map((issue) => issue.path.join('.') || 'form'))];
+      console.error('Onboarding validation failed:', error.issues);
+      throw new AppError('VALIDATION_ERROR', `Some details are invalid or missing: ${fields.join(', ')}`, 400);
     }
 
     // Check if user with this email already exists
@@ -141,117 +152,59 @@ export async function completeOnboarding(unsafeData: OnboardingSchema) {
     if (!data.address) {
       throw new AppError('ADDRESS_REQUIRED', 'Address information is required', 400);
     }
-    // Create address
-    const address = await prisma.address.create({
-      data: {
-        street: data.address.street,
-        city: data.address.city,
-        state: data.address.state,
-        postalCode: data.address.postalCode,
-        countryId: data.address.countryId,
-      },
-    });
-
-    // Create business with properly mapped industry
-    const business = await prisma.business.create({
-      data: {
-        name: data.businessName,
-        industry: mapToBusinessIndustry(data.industry), // Use the mapping function
-        currencyId: data.currencyId,
-        addressId: address.id,
-      },
-    });
-
     if (!data.accountType) {
-	  throw new AppError('ACCOUNT_TYPE_REQUIRED', 'Account type is required', 400);
+      throw new AppError('ACCOUNT_TYPE_REQUIRED', 'Account type is required', 400);
     }
+    const address = data.address;
 
-    const country = await prisma.country.findUnique({
-	  where: { id: data.address.countryId },
-    });
-    if (!country) {
-	  throw new AppError('INVALID_COUNTRY', 'Invalid country', 400);
-    }
-
-    const dwollaCustomerUrl = await createDwollaCustomer({
-      firstName: data.firstName,
-      lastName: data.lastName,
-      businessName: data.businessName,
-      businessIndustry: data.industry,
-      phoneNumber: data.phoneNumber,
-      roleType: userRole.roleType,
-      email: data.email,
-      type: 'personal',
-      address1: data.address.street,
-      city: data.address.city,
-      state: formatState(data.address.state),
-      country: country.name,
-      dateOfBirth: (data.dateOfBirth).toISOString(),
-      postalCode: data.address.postalCode,
-      ssn: data.ssn,
-    });
-
-    if (!dwollaCustomerUrl) {
-	  throw new AppError('DWOLLA_CUSTOMER_CREATION_FAILED', 'Failed to create Dwolla customer', 500);
-    }
-
-    const dwollaCustomerId = extractCustomerIdFromUrl(dwollaCustomerUrl);
-    if (!dwollaCustomerId) {
-	  throw new AppError('DWOLLA_CUSTOMER_ID_EXTRACTION_FAILED', 'Failed to extract Dwolla customer ID', 500);
-    }
-    console.log('Dwolla Customer ID:', dwollaCustomerId);
-    console.log('Dwolla Customer URL:', dwollaCustomerUrl);
-
-    const existingDwollaUser = await prisma.user.findFirst({
-	  where: { dwollaCustomerId: dwollaCustomerId },
-    });
-    if (existingDwollaUser) {
-	  throw new AppError('DWOLLA_USER_EXISTS', 'User with this Dwolla customer ID already exists', 400);
-    }
-
-    // Create user
-    const user = await prisma.user.create({
-      data: {
-        firstName: data.firstName,
-        lastName: data.lastName,
-        email: data.email,
-        password: hashedPassword,
-        salt,
-        addressId: address.id,
-        phoneNumber: data.phoneNumber,
-        businessId: business.id,
-        roleId: userRole.id,
-        ssn: data.ssn,
-        dateOfBirth: data.dateOfBirth,
-        dwollaCustomerId: dwollaCustomerId,
-        dwollaCustomerUrl: dwollaCustomerUrl,
-      },
-      include: {
-        role: true,
-        business: true,
-        address: {
-          include: {
-            country: true
-          }
+    // One transaction: a failure can't leave an orphaned address or business behind
+    const user = await prisma.$transaction(async (tx) => {
+      const createdAddress = await tx.address.create({
+        data: {
+          street: address.street,
+          city: address.city,
+          state: address.state,
+          postalCode: address.postalCode,
+          countryId: address.countryId,
         },
-      },
+      });
+
+      const business = await tx.business.create({
+        data: {
+          name: data.businessName,
+          industry: mapToBusinessIndustry(data.industry),
+          currencyId: data.currencyId,
+          addressId: createdAddress.id,
+        },
+      });
+
+      return tx.user.create({
+        data: {
+          firstName: data.firstName,
+          lastName: data.lastName,
+          email: data.email,
+          password: hashedPassword,
+          salt,
+          addressId: createdAddress.id,
+          phoneNumber: data.phoneNumber,
+          businessId: business.id,
+          roleId: userRole.id,
+          dateOfBirth: data.dateOfBirth,
+        },
+        select: { id: true, businessId: true },
+      });
     });
 
-    // Create session
     await createUserSession(
-      { id: user.id, role: user.role.roleType, businessId: user.businessId },
+      { id: user.id, role: userRole.roleType, businessId: user.businessId },
       await cookies()
     );
 
-    return { success: true, user };
+    // Only a flag: this goes to the browser, so never return the user row (password hash, salt)
+    return { success: true };
 
   } catch (error) {
-    // Cleanup Dwolla customer if created
-    if (dwollaCustomerUrl) {
-      await deactivateDwollaCustomer(dwollaCustomerUrl);
-    }
-    console.error('Error completing onboarding:', error);
-    throw error;
+    return toFailure(error, 'Could not create your account');
   }
 }
 

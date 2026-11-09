@@ -1,4 +1,4 @@
-import { User } from '@/types/client/user';
+import { User } from '@/types/client/entities';
 
 export type PlaidLinkProps = {
 	user: User

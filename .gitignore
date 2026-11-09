@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -42,3 +43,11 @@ next-env.d.ts
 
 /generated/prisma
 /prisma/generated/
+
+# local notes and AI-assistant files (kept out of the public repo)
+/plan.md
+/CLAUDE.md
+/AGENTS.md
+
+# this project uses pnpm
+/bun.lock

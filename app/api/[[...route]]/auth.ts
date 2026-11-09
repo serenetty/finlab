@@ -1,11 +1,12 @@
-import { generateToken, otpService } from '@/lib/auth';
+// The OTP routes below are commented out. When they are restored, re-add their imports:
+// `generateToken, otpService` from '@/lib/auth', `generateOTP, hashOTP, validatePhoneNumber,
+// verifyOTP` from '@/lib/otp', `sendSMS` from '@/lib/twilio', and `RequestOTPBody, VerifyOTPBody`
+// from '@/types/api/auth'.
 import { withSession } from '@/lib/middleware';
-import { generateOTP, hashOTP, validatePhoneNumber, verifyOTP } from '@/lib/otp';
-import { sendSMS } from '@/lib/twilio';
-import { getUserFromSession } from '@/app/(auth)/_lib/utils/session/session';
-import { AuthResponse, RequestOTPBody, User, UserRolesResponse, VerifyOTPBody } from '@/types/api/auth';
+import { getUserFromSession, removeUserFromSession } from '@/app/(auth)/_lib/utils/session/session';
+import { AuthResponse, User, UserRolesResponse } from '@/types/api/auth';
 import { Hono } from 'hono';
-import { getCookie } from 'hono/cookie';
+import { deleteCookie, getCookie } from 'hono/cookie';
 import { prisma } from '@/lib/prisma';
 
 export const authRouter = new Hono<{
@@ -247,8 +248,16 @@ export const authRouter = new Hono<{
   })
 // Logout route
   .post('/logout', withSession, async (c) => {
-  // In a real app, you might want to blacklist the token
-  // or store logout events in a database
+    // Delete the Redis session and clear the session cookie
+    await removeUserFromSession({
+      get: (key: string) => {
+        const value = getCookie(c, key);
+        return value ? { name: key, value } : undefined;
+      },
+      delete: (key: string) => {
+        deleteCookie(c, key);
+      },
+    });
 
     const response: AuthResponse = {
 	  success: true,

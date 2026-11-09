@@ -110,6 +110,8 @@ export default function OnboardingPersonalInfoForm() {
                     onChange={field.onChange}
                     closeOnSelect
                     showTodayButton={false}
+                    // The default range is 30 years, which made anyone over 30 unable to sign up
+                    yearRange={100}
                     error={!!form.formState.errors.dateOfBirth}
                     errorMessage={form.formState.errors.dateOfBirth?.message}
                   />

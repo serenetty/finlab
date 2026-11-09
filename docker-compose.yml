@@ -1,0 +1,51 @@
+# Local development services.
+#
+#   docker compose up -d                        Postgres only (use Upstash for Redis)
+#   docker compose --profile local-redis up -d  also a self-hosted Redis, for offline work
+#   docker compose down                         stop (data is kept in volumes)
+#   docker compose down -v                      stop and delete all local data
+#
+# Matchhing .env values are in .env.example. Ports are bound to localhost only, and
+# Postgres uses 5433 so it doesn't clash with another Postgres on the default 5432.
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: finlab
+      POSTGRES_PASSWORD: finlab
+      POSTGRES_DB: finlab
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      # Postgres 18+ images keep their data under /var/lib/postgresql
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U finlab -d finlab']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  # The app uses @upstash/redis, which speaks Upstash's HTTP API rather than the Redis
+  # protocol, so a self-hosted Redis needs this proxy in front of it.
+  redis:
+    image: redis:7-alpine
+    profiles: ['local-redis']
+    volumes:
+      - redis-data:/data
+
+  redis-http:
+    image: hiett/serverless-redis-http:0.0.10
+    profiles: ['local-redis']
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: local_dev_token
+      SRH_CONNECTION_STRING: redis://redis:6379
+    ports:
+      - '127.0.0.1:8079:80'
+    depends_on:
+      - redis
+
+volumes:
+  postgres-data:
+  redis-data:
