@@ -26,7 +26,9 @@ export default defineConfig([
   {
     files: ['**/*.tsx'],
     rules: {
-      'no-unused-vars': ['warn'], // Only show unused variable warnings in .tsx files
+      // TS-aware version: the base rule flags parameter names inside type signatures
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': ['warn'], // Only show unused variable warnings in .tsx files
     },
   },
 

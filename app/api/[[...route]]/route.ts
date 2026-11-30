@@ -8,6 +8,7 @@ import { summaryRouter } from './summary';
 import { currenciesRouter } from './currencies';
 import { countriesRouter } from './countries';
 import { authRouter } from './auth';
+import type { ApiErrorResponse } from '@/types/api/common';
 
 // export const runtime = 'edge';
 
@@ -20,10 +21,18 @@ app.onError((err, c) => {
     return err.getResponse();
   }
 
-  return c.json({
-    error: 'Internal Server Error',
-    message: err.message || 'Unknown error occurred'
-  }, 500);
+  const body: ApiErrorResponse = {
+    success: false,
+    error: {
+      code: 'INTERNAL_SERVER_ERROR',
+      // Don't leak internal error details (e.g. Prisma messages) to clients in production
+      message: process.env.NODE_ENV === 'production'
+        ? 'Internal Server Error'
+        : err.message || 'Unknown error occurred',
+    },
+  };
+
+  return c.json(body, 500);
 });
 
 // Route the accounts endpoints

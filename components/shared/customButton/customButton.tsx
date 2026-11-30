@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -19,12 +19,6 @@ export default function CustomButton({
   fullWidth = false,
   ...props
 }: CustomButtonProps) {
-  const [isPressed, setIsPressed] = useState(false);
-
-  const handleMouseDown = () => setIsPressed(true);
-  const handleMouseUp = () => setIsPressed(false);
-  const handleMouseLeave = () => setIsPressed(false);
-
   const isDisabled = disabled || loading;
 
   return (
@@ -41,9 +35,6 @@ export default function CustomButton({
       asChild={asChild}
       disabled={isDisabled}
       onClick={onClick}
-      onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseLeave}
       {...props}
     >
       {/* Content wrapper */}
