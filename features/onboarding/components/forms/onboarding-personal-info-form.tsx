@@ -48,7 +48,7 @@ export default function OnboardingPersonalInfoForm() {
   const isFormValid = form.formState.isValid;
 
   useEffect(() => {
-	  if (!useOnboardingStore.persist.hasHydrated) return;
+	  if (!useOnboardingStore.persist.hasHydrated()) return;
 	  if (!accountType) {
 	  console.warn('Account type is not set, redirecting to account type selection.');
 	  router.push('/onboarding/account-type');

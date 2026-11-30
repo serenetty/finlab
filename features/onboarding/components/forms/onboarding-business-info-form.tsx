@@ -74,7 +74,7 @@ const OnboardingBusinessInfoForm = () => {
 
   // Redirect if previous steps aren't completed
   useEffect(() => {
-    if (!useOnboardingStore.persist.hasHydrated) return;
+    if (!useOnboardingStore.persist.hasHydrated()) return;
 
     if (!phoneNumber) {
       console.warn('Account info is incomplete, redirecting to verification step.');

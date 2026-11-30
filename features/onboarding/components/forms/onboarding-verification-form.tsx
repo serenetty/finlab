@@ -41,7 +41,7 @@ export default function OnboardingVerificationForm() {
   const isFormValid = form.formState.isValid;
 
   useEffect(() => {
-    if (!useOnboardingStore.persist.hasHydrated) return;
+    if (!useOnboardingStore.persist.hasHydrated()) return;
     if (!address) {
       console.warn('Account info is incomplete, redirecting to account setup form.');
       router.push('/onboarding/contact-details');

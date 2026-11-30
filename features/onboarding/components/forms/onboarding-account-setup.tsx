@@ -72,7 +72,7 @@ export default function OnboardingAccountSetupForm() {
   };
 
   useEffect(() => {
-    if (!useOnboardingStore.persist.hasHydrated) return;
+    if (!useOnboardingStore.persist.hasHydrated()) return;
     // Ensure previous step data is present
     if (!firstName || !lastName || !dateOfBirth) {
 	  console.warn('Personal info is incomplete, redirecting to personal info form.');

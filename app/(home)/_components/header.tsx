@@ -33,7 +33,7 @@ const Header = () => {
               <Link href='#updates'>Updates</Link>
               <Link href='/help'>Help</Link>
               { session.user === null ? (
-				 <Link href='/sign-up'>
+				 <Link href='/onboarding/account-type'>
                   <Button variant={'default'}>
 					Get Started
                   </Button>
