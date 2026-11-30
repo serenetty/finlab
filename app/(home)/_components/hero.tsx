@@ -1,66 +1,60 @@
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ArrowRightIcon } from '@/components/assets/icons/arrowRightIcon';
 import DemoButton from '@/components/shared/demoButton/demoButton';
+import BrowserFrame from './browserFrame';
+
+const highlights = ['Free to use', 'No credit card required', 'Try it without signing up'];
 
 const Hero = () => {
   return (
-    <section className='pt-8 pb-20 bg-[radial-gradient(ellipse_200%_100%_at_bottom_left,#7EDEBC,#EFFFFC_66%)]'>
-      <div className='container'>
-        <div className='grid grid-cols-4 gap-4 lg:gap-20'>
-          <div className='col-span-4 md:col-span-2 '>
-            <div className='tag'>
-              	New features for active users
-            </div>
-		  <h1 className='section-title mt-5'>Manage your finances with complete precision</h1>
-		  <p className='section-description mt-4'>
-			A comprehensive financial management tool designed to help you track your income, expenses, and investments with ease.
-            </p>
-		  <div className='flex gap-1 items-center mt-[30px]'>
-              <Button variant='default'>
-				Get for free
-              </Button>
-              <DemoButton />
-              <Button variant='text' className='gap-1'>
-            	<span>Learn more</span>
-		    	<ArrowRightIcon className='size-5'/>
-              </Button>
-		  </div>
-		  <div className='flex mt-6 md:mt-12 items-center justify-between'>
-              <div className='flex flex-col gap-2'>
-                <p className='text-xl md:text-2xl xl:text-4xl font-bold text-primary-900'>
-					290K<span className='text-primary-500'>+</span>
-                </p>
-                <span className='font-medium text-secondary-400 text-sm'>Downloaded</span>
+    <section className='relative isolate overflow-hidden'>
+      <div
+        aria-hidden
+        className='absolute inset-x-0 top-0 -z-10 h-[720px] bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,var(--color-primary-200),transparent)]'
+      />
+      <div className='container pb-20 pt-16 md:pb-28 md:pt-24'>
+        <div className='mx-auto max-w-3xl text-center'>
+          <span className='tag bg-white/70'>Personal and business finances in one place</span>
+          <h1 className='section-title mt-6 md:text-6xl md:leading-[1.1]'>See exactly where your money goes</h1>
+          <p className='mx-auto mt-6 max-w-xl text-base text-secondary-400 md:text-lg'>
+            Track your accounts, categorize every transaction, import bank statements and compare each
+            period with the last, all from one clear dashboard.
+          </p>
 
-			  </div>
-			   <div className='flex flex-col gap-2'>
-                <p className='text-xl md:text-2xl xl:text-4xl font-bold text-primary-900'>
-					110K<span className='text-primary-500'>+</span>
-                </p>
-                <span className='font-medium text-secondary-400 text-sm'>Active users</span>
-
-			  </div>
-			   <div className='flex flex-col gap-2'>
-                <p className='text-xl md:text-2xl xl:text-4xl font-bold text-primary-900'>
-					900<span className='text-primary-500'>+</span>
-                </p>
-                <span className='font-medium text-secondary-400 text-sm'>Business teams</span>
-			  </div>
-		  </div>
+          <div className='mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row'>
+            <Button asChild size='lg'>
+              <Link href='/onboarding/account-type'>
+                Get started
+                <ArrowRight />
+              </Link>
+            </Button>
+            <DemoButton className='h-10 px-6' />
           </div>
-          <div className='col-span-4 md:col-span-2 flex justify-end'>
-            <Image
-              src={'/images/landing-page/hero-img.png'}
-              width={1801}
-              height={1333}
-              alt='Hero Image'
-              className='w-full h-auto object-cover rounded-lg shadow-lg'
-			  priority
-            />
-		 </div>
+
+          <ul className='mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-secondary-400'>
+            {highlights.map((highlight) => (
+              <li key={highlight} className='flex items-center gap-1.5'>
+                <Check className='size-4 text-primary-500' />
+                {highlight}
+              </li>
+            ))}
+          </ul>
         </div>
+
+        <BrowserFrame className='mx-auto mt-16 max-w-5xl'>
+          <Image
+            src='/images/landing-page/dashboard.png'
+            width={1440}
+            height={960}
+            alt='Finlab dashboard with income, expenses and remaining balance, a daily transactions chart and spending by category'
+            className='h-auto w-full'
+            sizes='(min-width: 1024px) 1024px, 100vw'
+            priority
+          />
+        </BrowserFrame>
       </div>
     </section>
   );

@@ -6,7 +6,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <main className='bg-[#EFFFFC] min-h-screen'>
+    <main className='min-h-screen bg-white'>
 	  {children}
     </main>
   );

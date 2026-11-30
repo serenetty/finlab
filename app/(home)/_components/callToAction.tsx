@@ -1,24 +1,38 @@
-import { Button } from '@/components/ui/button';
 import React from 'react';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import DemoButton from '@/components/shared/demoButton/demoButton';
 
 const CallToAction = () => {
   return (
-    <section className='bg-gradient-to-b from-white to-[#AFF7D5] py-24'>
-      <div className='container text-center'>
-        <div className='section-heading'>
-          <h2 className='section-title'>Sign up for free today</h2>
-          <p className='section-description mt-5'>
-			Whether you&apos;re managing finances, setting goals,
-			or simply enjoying the journey, our app is here to help you stay motivated and
-			celebrate every step of the way.
+    <section className='bg-white py-20 md:py-28'>
+      <div className='container'>
+        <div className='relative isolate mx-auto max-w-5xl overflow-hidden rounded-3xl bg-primary-900 px-6 py-16 text-center md:px-16'>
+          <div
+            aria-hidden
+            className='absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_80%_at_50%_120%,var(--color-primary-600),transparent)]'
+          />
+          <h2 className='text-3xl font-bold tracking-tighter text-white md:text-5xl'>
+            Take control of your finances today
+          </h2>
+          <p className='mx-auto mt-4 max-w-xl text-base text-primary-100/80 md:text-lg'>
+            Create a free account in a few minutes, or explore a demo filled with a year of sample data.
           </p>
+          <div className='mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row'>
+            <Button asChild size='lg' className='bg-white text-primary-900 hover:bg-primary-50'>
+              <Link href='/onboarding/account-type'>
+                Get started
+                <ArrowRight />
+              </Link>
+            </Button>
+            <DemoButton
+              variant='ghost'
+              className='h-10 border border-white/30 px-6 text-white hover:bg-white/10 hover:text-white'
+            />
+          </div>
         </div>
-        <div className='flex gap-2 mt-10 justify-center'>
-          <Button variant='default'>Get for free</Button>
-		  <Button variant='text'>Learn more</Button>
-        </div>
-	  </div>
-
+      </div>
     </section>
   );
 };

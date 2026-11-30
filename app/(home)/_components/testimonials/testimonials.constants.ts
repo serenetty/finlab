@@ -54,7 +54,3 @@ export const testimonials = [
     username: '@casey09',
   },
 ];
-
-export const firstColumn = testimonials.slice(0, 3);
-export const secondColumn = testimonials.slice(3, 6);
-export const thirdColumn = testimonials.slice(6, 9);

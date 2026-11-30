@@ -1,61 +1,59 @@
 'use client';
 import Link from 'next/link';
-import { ArrowRightIcon } from '@/components/assets/icons/arrowRightIcon';
-import { MenuIcon } from '@/components/assets/icons/menuIcon';
 import { Button } from '@/components/ui/button';
 import ProfileDropdown from '@/components/shared/profileDropdown/profileDropdown';
 import CompanyLogo from '@/components/shared/companyLogo/companyLogo';
 import { useSession } from '@/features/auth/hooks/use-session';
 
+const navLinks = [
+  { href: '#features', label: 'Features' },
+  { href: '#how-it-works', label: 'How it works' },
+  { href: '#testimonials', label: 'Testimonials' },
+];
+
 const Header = () => {
   const session = useSession();
 
   return (
-    <header className='sticky top-0 backdrop-blur-lg bg-white/40 z-50'>
-      <div className='flex justify-center items-center py-3 bg-black text-white text-xs gap-3'>
-        <p className='text-white/60 hidden md:block'>
-			Manage your cashflow and boost your finances.
-        </p>
-        <div className='inline-flex items-center gap-1'>
-          <p>Get started for free</p>
-          <ArrowRightIcon className='h-4 w-4 inline-flex justify-center items-center'/>
-        </div>
-      </div>
-      <div className='py-5'>
-        <div className='container'>
-          <div className='flex items-center justify-between'>
-            <CompanyLogo />
-            <MenuIcon className='h-5 w-5 md:hidden' />
-            <nav className='text-sm hidden md:flex gap-6 text-secondary-400 items-center font-medium'>
-              <Link href='/'>Home</Link>
-              <Link href='#features'>Features</Link>
-              <Link href='#testimonials'>Testimonials</Link>
-              <Link href='#updates'>Updates</Link>
-              <Link href='/help'>Help</Link>
-              { session.user === null ? (
-				 <Link href='/onboarding/account-type'>
-                  <Button variant={'default'}>
-					Get Started
-                  </Button>
-                </Link>
-              ) :
-                (
-                  session.user && (
-                    <ProfileDropdown
-                      firstName={session.user.firstName}
-                      lastName={session.user.lastName}
-                      email={session.user.email}
-					  className='hidden md:block'
-                    />
-                  )
-                )
-              }
-            </nav>
-          </div>
+    <header className='sticky top-0 z-50 border-b border-secondary-200/60 bg-white/75 backdrop-blur-lg'>
+      <div className='container flex h-16 items-center justify-between gap-6'>
+        <CompanyLogo className='w-auto' />
+
+        <nav className='hidden items-center gap-8 text-sm font-medium text-secondary-400 md:flex'>
+          {navLinks.map((link) => (
+            <a key={link.href} href={link.href} className='transition-colors hover:text-secondary-500'>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className='flex items-center gap-2'>
+          {session.user ? (
+            <>
+              <Button asChild size='sm'>
+                <Link href='/dashboard'>Go to dashboard</Link>
+              </Button>
+              <ProfileDropdown
+                firstName={session.user.firstName}
+                lastName={session.user.lastName}
+                email={session.user.email}
+                className='hidden md:block'
+              />
+            </>
+          ) : (
+            <>
+              <Button asChild size='sm' variant='ghost' className='hidden sm:inline-flex'>
+                <Link href='/sign-in'>Sign in</Link>
+              </Button>
+              <Button asChild size='sm'>
+                <Link href='/onboarding/account-type'>Get started</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </header>
-  	);
+  );
 };
 
 export default Header;
