@@ -16,7 +16,7 @@ const Hero = () => {
       {/* Soft brand glow and a faint grid that fades out from the top */}
       <div
         aria-hidden
-        className='absolute inset-x-0 top-0 -z-10 h-[760px] bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,var(--color-primary-200),transparent)]'
+        className='absolute inset-x-0 top-0 -z-10 h-[760px] bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,var(--color-primary-200),transparent)] dark:opacity-25'
       />
       <div
         aria-hidden
@@ -25,7 +25,7 @@ const Hero = () => {
 
       <div className='container pb-20 pt-16 md:pb-28 md:pt-24'>
         <Reveal on='load' className='mx-auto max-w-3xl text-center'>
-          <span className='inline-flex items-center gap-2 rounded-full border border-primary-200 bg-white/80 px-3 py-1 text-xs font-medium text-primary-800 shadow-sm md:text-sm'>
+          <span className='inline-flex items-center gap-2 rounded-full border border-primary-200 bg-surface/80 px-3 py-1 text-xs font-medium text-primary-800 dark:border-primary-800 dark:text-primary-200 shadow-sm md:text-sm'>
             <Sparkles className='size-3.5 text-primary-500' />
             Personal and business finances in one place
           </span>
@@ -65,7 +65,7 @@ const Hero = () => {
           {/* Details taken from the screenshot's own sample data */}
           <FloatingCard className='-left-10 bottom-10 w-56 lg:-left-20' delay={0.6}>
             <div className='flex items-center gap-3'>
-              <span className='flex size-9 items-center justify-center rounded-xl bg-primary-100 text-primary-700'>
+              <span className='flex size-9 items-center justify-center rounded-xl bg-primary-100 text-primary-700 dark:bg-primary-900 dark:text-primary-300'>
                 <TrendingUp className='size-4' />
               </span>
               <div>

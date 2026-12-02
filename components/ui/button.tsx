@@ -21,7 +21,7 @@ const buttonVariants = cva(
           'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
         link: 'text-primary underline-offset-4 hover:underline',
         // Restored: removed in 6f0b7b7 but still used by the landing page's "Learn more" buttons
-        text: 'text-black bg-transparent px-4 py-2 rounded-lg font-medium inline-flex items-center justify-center cursor-pointer',
+        text: 'text-black dark:text-white bg-transparent px-4 py-2 rounded-lg font-medium inline-flex items-center justify-center cursor-pointer',
       },
       size: {
         default: 'h-9 p-4 has-[>svg]:px-3 has-[>svg]:py-2',

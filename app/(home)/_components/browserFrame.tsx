@@ -6,7 +6,7 @@ const BrowserFrame = ({ children, className }: { children: React.ReactNode; clas
   return (
     <div
       className={cn(
-        'rounded-2xl border border-secondary-200 bg-white p-2 shadow-[0_30px_80px_-30px_rgba(9,69,84,0.45)]',
+        'rounded-2xl border border-secondary-200 bg-surface p-2 shadow-[0_30px_80px_-30px_rgba(9,69,84,0.45)]',
         className
       )}
     >

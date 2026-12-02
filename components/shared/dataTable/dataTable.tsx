@@ -74,7 +74,7 @@ export function DataTable<TData, TValue>({
           onChange={(event) =>
             table.getColumn(filterKey)?.setFilterValue(event.target.value)
           }
-          className="w-full lg:max-w-sm bg-white"
+          className="w-full lg:max-w-sm bg-surface"
         />
         <div className='flex flex-col w-full lg:w-auto lg:flex-row items-center gap-2'>
           {table.getFilteredSelectedRowModel().rows.length > 0 && (
@@ -105,7 +105,7 @@ export function DataTable<TData, TValue>({
           {headerContent}
         </div>
       </div>
-      <div className="overflow-hidden rounded-md border bg-white">
+      <div className="overflow-hidden rounded-md border bg-surface">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

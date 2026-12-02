@@ -7,7 +7,7 @@ import Reveal from './reveal';
 
 const CallToAction = () => {
   return (
-    <section className='bg-white py-20 md:py-28'>
+    <section className='bg-surface py-20 md:py-28'>
       <Reveal className='container'>
         <div className='relative isolate mx-auto max-w-5xl overflow-hidden rounded-3xl bg-primary-900 px-6 py-16 text-center md:px-16'>
           <div

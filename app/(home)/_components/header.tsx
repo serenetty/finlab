@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import ProfileDropdown from '@/components/shared/profileDropdown/profileDropdown';
 import CompanyLogo from '@/components/shared/companyLogo/companyLogo';
 import { useSession } from '@/features/auth/hooks/use-session';
+import ThemeToggle from '@/components/shared/themeToggle/themeToggle';
 
 const navLinks = [
   { href: '#features', label: 'Features' },
@@ -15,7 +16,7 @@ const Header = () => {
   const session = useSession();
 
   return (
-    <header className='sticky top-0 z-50 border-b border-secondary-200/60 bg-white/75 backdrop-blur-lg'>
+    <header className='sticky top-0 z-50 border-b border-secondary-200/60 bg-surface/75 backdrop-blur-lg'>
       <div className='container flex h-16 items-center justify-between gap-6'>
         <CompanyLogo className='w-auto' />
 
@@ -28,6 +29,7 @@ const Header = () => {
         </nav>
 
         <div className='flex items-center gap-2'>
+          <ThemeToggle />
           {session.user ? (
             <>
               <Button asChild size='sm'>

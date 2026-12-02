@@ -209,7 +209,7 @@ const PhoneInput = ({
                       value={country.id}
                       className={cn(
                         'cursor-pointer focus:bg-primary-50 data-[highlighted]:bg-primary-50',
-                        selectedCountry?.id === country.id && 'bg-primary-50 text-primary-700'
+                        selectedCountry?.id === country.id && 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300'
                       )}
                     >
                       <div className="flex items-center gap-3 w-full">

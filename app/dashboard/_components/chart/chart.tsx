@@ -30,7 +30,7 @@ const Chart = ({
   };
 
   return (
-    <Card className='border border-secondary-200 bg-white rounded-2xl'>
+    <Card className='border border-secondary-200 bg-surface rounded-2xl'>
       <CardHeader className='flex space-y-2 lg:space-y-0 lg:flex-row lg:items-center justify-between'>
         <CardTitle className='text-xl line-clamp-1'>Transactions</CardTitle>
         <Select

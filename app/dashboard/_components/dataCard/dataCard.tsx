@@ -23,7 +23,7 @@ const DataCard = ({
   const isNegative = percentageChange < 0;
 
   return (
-    <Card className='border border-secondary-200 bg-white rounded-2xl'>
+    <Card className='border border-secondary-200 bg-surface rounded-2xl'>
       <CardHeader className='flex flex-row items-start justify-between gap-x-4'>
         <div className='flex flex-col gap-1 flex-1'>
           <CardDescription className='text-secondary-500 text-base font-bold uppercase tracking-wide'>
@@ -47,7 +47,7 @@ const DataCard = ({
           <div className='flex items-center gap-1'>
             <div className={cn(
               'flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold',
-              isPositive ? 'bg-primary-100 text-primary-700' :
+              isPositive ? 'bg-primary-100 text-primary-700 dark:bg-primary-900 dark:text-primary-300' :
                 isNegative ? 'bg-error-100 text-error-700' :
                   'bg-secondary-100 text-secondary-400'
             )}>

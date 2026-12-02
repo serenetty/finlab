@@ -6,7 +6,7 @@ export const boxVariant = cva(
     variants: {
       variant: {
         default: 'bg-blue-50 border-blue-200',
-        success: 'bg-primary-100 border-primary-200',
+        success: 'bg-primary-100 border-primary-200 dark:bg-primary-900 dark:border-primary-800',
         danger: 'bg-error-100 border-error-200',
         warning: 'bg-orange-50 border-orange-200',
         info: 'bg-blue-50 border-blue-200',

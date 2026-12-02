@@ -75,8 +75,8 @@ const Sidebar = ({ user }: SidebarProps) => {
       <div className="mt-[calc(calc(90vh)-40px)] relative">
         <button
           type="button"
-          className="absolute bottom-32 right-[-12px] flex h-6 w-6 items-center justify-center border border-primary-400 rounded-full bg-white cursor-pointer transition-all duration-200 ease-in-out
-		 	hover:bg-primary-100 hover:shadow-lg hover:scale-105"
+          className="absolute bottom-32 right-[-12px] flex h-6 w-6 items-center justify-center border border-primary-400 rounded-full bg-surface cursor-pointer transition-all duration-200 ease-in-out
+		 	hover:bg-primary-100 dark:hover:bg-primary-900 hover:shadow-lg hover:scale-105"
           onClick={toggleSidebar}
         >
           {isSidebarExpanded ? (

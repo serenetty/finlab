@@ -4,7 +4,7 @@ import CompanyLogo from '@/components/shared/companyLogo/companyLogo';
 
 const Footer = () => {
   return (
-    <footer className='border-t border-secondary-200/70 bg-white'>
+    <footer className='border-t border-secondary-200/70 bg-surface'>
       <div className='container flex flex-col items-center justify-between gap-4 py-8 sm:flex-row'>
         <CompanyLogo className='w-auto' />
         <nav className='flex gap-6 text-sm text-secondary-400'>

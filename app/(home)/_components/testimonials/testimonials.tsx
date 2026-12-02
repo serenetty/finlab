@@ -22,7 +22,7 @@ const Testimonials = () => {
             {testimonials.map((testimonial) => (
               <figure
                 key={testimonial.username}
-                className='mb-5 break-inside-avoid rounded-2xl border border-secondary-200/70 bg-white p-6 transition-shadow duration-300 hover:shadow-[0_20px_40px_-20px_rgba(9,69,84,0.3)]'
+                className='mb-5 break-inside-avoid rounded-2xl border border-secondary-200/70 bg-surface p-6 transition-shadow duration-300 hover:shadow-[0_20px_40px_-20px_rgba(9,69,84,0.3)]'
               >
                 <Quote className='mb-3 size-5 text-primary-300' />
                 <blockquote className='text-sm leading-6 text-secondary-500'>{testimonial.text}</blockquote>

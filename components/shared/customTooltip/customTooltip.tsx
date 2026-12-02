@@ -22,7 +22,7 @@ const CustomTooltip = ({
   const expenses = expensesData?.value || 0;
 
   return (
-    <div className='rounded-md bg-white/95 backdrop-blur-sm shadow-lg border border-gray-200/50 overflow-hidden'>
+    <div className='rounded-md bg-surface/95 backdrop-blur-sm shadow-lg border border-gray-200/50 overflow-hidden'>
       <div className='text-sm p-3 px-4 bg-gradient-to-r from-gray-50 to-gray-100 text-gray-700 font-medium'>
         {format(new Date(date), 'MMM dd, yyyy')}
       </div>

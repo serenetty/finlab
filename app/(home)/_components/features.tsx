@@ -58,12 +58,12 @@ const CategoryBreakdown = () => (
 );
 
 const cardClass =
-  'group h-full rounded-3xl border border-secondary-200/70 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-20px_rgba(9,69,84,0.3)]';
+  'group h-full rounded-3xl border border-secondary-200/70 bg-surface p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-20px_rgba(9,69,84,0.3)]';
 
 const FeatureIcon = ({ icon: Icon, className }: { icon: typeof PieChart; className?: string }) => (
   <div
     className={cn(
-      'flex size-11 items-center justify-center rounded-xl bg-primary-100 text-primary-700 transition-colors duration-300 group-hover:bg-primary-700 group-hover:text-white',
+      'flex size-11 items-center justify-center rounded-xl bg-primary-100 text-primary-700 dark:bg-primary-900 dark:text-primary-300 transition-colors duration-300 group-hover:bg-primary-700 group-hover:text-white',
       className
     )}
   >
@@ -106,7 +106,7 @@ const Features = () => {
                     sizes='(min-width: 1024px) 900px, 130vw'
                   />
                 </div>
-                <div aria-hidden className='pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white' />
+                <div aria-hidden className='pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface' />
               </div>
             </div>
           </Reveal>

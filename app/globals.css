@@ -40,7 +40,10 @@
 
 	/* Other Colors */
 	--color-dark-blue: #1E2836;
-	--color-other-grey: #F4F4F7
+	--color-other-grey: #F4F4F7;
+
+	/* Cards, panels and page sections: white in light mode, dark in dark mode */
+	--color-surface: #FFFFFF;
 
 	/* Font Variables */
 	--font-plus-jakarta-sans: "Plus Jakarta Sans", sans-serif;
@@ -97,7 +100,7 @@
 
 	.section-title {
 		@apply text-3xl md:text-5xl md:leading-[60px] font-bold tracking-tighter bg-gradient-to-b from-black to-primary-600
-		 	text-transparent bg-clip-text pb-2;
+		 	text-transparent bg-clip-text pb-2 dark:from-white dark:to-primary-300;
 	}
 
 	.section-description {
@@ -188,7 +191,7 @@
 	}
 
 	.profile-img {
-		@apply flex-center absolute -top-8 size-24 rounded-full bg-gray-100 border-8 border-white p-2;
+		@apply flex-center absolute -top-8 size-24 rounded-full bg-gray-100 border-8 border-surface p-2;
 	}
 
 	.profile-details {
@@ -218,7 +221,7 @@
 	}
 
 	.plaidlink-ghost {
-		@apply flex cursor-pointer items-center justify-center gap-3 rounded-lg px-3 py-7 hover:bg-white lg:justify-start;
+		@apply flex cursor-pointer items-center justify-center gap-3 rounded-lg px-3 py-7 hover:bg-surface lg:justify-start;
 	}
 
 	.plaidlink-default {
@@ -381,30 +384,63 @@
 }
 
 .dark {
-	--background: oklch(0.129 0.042 264.695);
-	--foreground: oklch(0.984 0.003 247.858);
-	--card: oklch(0.208 0.042 265.755);
-	--card-foreground: oklch(0.984 0.003 247.858);
-	--popover: oklch(0.208 0.042 265.755);
-	--popover-foreground: oklch(0.984 0.003 247.858);
-	--primary: oklch(0.929 0.013 255.508);
-	--primary-foreground: oklch(0.208 0.042 265.755);
-	--secondary: oklch(0.279 0.041 260.031);
-	--secondary-foreground: oklch(0.984 0.003 247.858);
-	--muted: oklch(0.279 0.041 260.031);
-	--muted-foreground: oklch(0.704 0.04 256.788);
-	--accent: oklch(0.279 0.041 260.031);
-	--accent-foreground: oklch(0.984 0.003 247.858);
+	color-scheme: dark;
+
+	/* The app's own palette, remapped so the existing classes work in dark mode.
+	   Neutral scales are inverted (500 is the main text color, so it becomes light);
+	   the primary (teal) scale is unchanged because it is also used on dark panels. */
+	--color-surface: #12191B;
+	--color-primary-0: #12191B;
+	--color-secondary-0: #12191B;
+	--color-secondary-50: #0B1113;
+	--color-secondary-100: #172024;
+	--color-secondary-200: #263237;
+	--color-secondary-300: #4A575D;
+	--color-secondary-400: #9CA7AD;
+	--color-secondary-500: #EEF2F3;
+	--color-dark-blue: #E6EDF0;
+	--color-other-grey: #1C2528;
+
+	--color-gray-50: oklch(17% 0.012 220);
+	--color-gray-100: oklch(22% 0.014 220);
+	--color-gray-200: oklch(28% 0.016 220);
+	--color-gray-300: oklch(37% 0.018 220);
+	--color-gray-400: oklch(55% 0.02 220);
+	--color-gray-500: oklch(63% 0.02 220);
+	--color-gray-600: oklch(72% 0.018 220);
+	--color-gray-700: oklch(84% 0.012 220);
+	--color-gray-800: oklch(91% 0.008 220);
+	--color-gray-900: oklch(96% 0.004 220);
+	--color-slate-300: oklch(37% 0.018 220);
+	--color-slate-400: oklch(55% 0.02 220);
+	--color-slate-500: oklch(63% 0.02 220);
+	--color-slate-600: oklch(72% 0.018 220);
+	--color-slate-700: oklch(84% 0.012 220);
+
+	--background: #0B1113;
+	--foreground: #EEF2F3;
+	--card: #12191B;
+	--card-foreground: #EEF2F3;
+	--popover: #151D20;
+	--popover-foreground: #EEF2F3;
+	--primary: #187D7E;
+	--primary-foreground: #FFFFFF;
+	--secondary: #1C2528;
+	--secondary-foreground: #EEF2F3;
+	--muted: #172024;
+	--muted-foreground: #9CA7AD;
+	--accent: #1C2528;
+	--accent-foreground: #EEF2F3;
 	--destructive: oklch(0.704 0.191 22.216);
-	--border: oklch(1 0 0 / 10%);
-	--input: oklch(1 0 0 / 15%);
-	--ring: oklch(0.551 0.027 264.364);
+	--border: #263237;
+	--input: #2E3B40;
+	--ring: #23978D;
 	--chart-1: oklch(0.488 0.243 264.376);
 	--chart-2: oklch(0.696 0.17 162.48);
 	--chart-3: oklch(0.769 0.188 70.08);
 	--chart-4: oklch(0.627 0.265 303.9);
 	--chart-5: oklch(0.645 0.246 16.439);
-	--sidebar: oklch(0.208 0.042 265.755);
+	--sidebar: #12191B;
 	--sidebar-foreground: oklch(0.984 0.003 247.858);
 	--sidebar-primary: oklch(0.488 0.243 264.376);
 	--sidebar-primary-foreground: oklch(0.984 0.003 247.858);

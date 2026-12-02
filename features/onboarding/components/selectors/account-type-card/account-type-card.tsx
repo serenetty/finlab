@@ -18,8 +18,8 @@ const AccountTypeCard = ({
         'w-full p-4 border-2 rounded-lg text-left transition-all duration-200 cursor-pointer',
         'hover:shadow-sm hover:scale-[1.02]',
         isSelected
-          ? 'border-primary-500 bg-primary-50 scale-[1.01]'
-          : 'border-gray-200 bg-white hover:border-gray-300'
+          ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/40 scale-[1.01]'
+          : 'border-gray-200 bg-surface hover:border-gray-300'
       )}>
       <div className='flex items-center space-x-4'>
         <div className='w-12 h-12 bg-primary-500 rounded-lg flex items-center justify-center'>

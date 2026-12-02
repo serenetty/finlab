@@ -48,7 +48,7 @@ export default function OnboardingLayout({
       </div>
 
       {/* Content section - Right side on desktop */}
-      <div className='col-span-1 flex items-center justify-center p-8 lg:p-20 bg-white min-h-screen'>
+      <div className='col-span-1 flex items-center justify-center p-8 lg:p-20 bg-surface min-h-screen'>
         <div className='w-full max-w-md space-y-6'>
           {children}
         </div>

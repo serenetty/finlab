@@ -20,7 +20,7 @@ const steps = [
 
 const HowItWorks = () => {
   return (
-    <section id='how-it-works' className='scroll-mt-16 bg-white py-20 md:py-28'>
+    <section id='how-it-works' className='scroll-mt-16 bg-surface py-20 md:py-28'>
       <div className='container'>
         <div className='mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[2fr_3fr] lg:gap-16'>
           <Reveal>
@@ -30,7 +30,7 @@ const HowItWorks = () => {
               No spreadsheets to maintain. Get your transactions in, and Finlab keeps them organized.
             </p>
 
-            <ol className='relative mt-10 space-y-8 before:absolute before:bottom-4 before:left-[17px] before:top-4 before:w-px before:bg-primary-200'>
+            <ol className='relative mt-10 space-y-8 before:absolute before:bottom-4 before:left-[17px] before:top-4 before:w-px before:bg-primary-200 dark:before:bg-primary-800'>
               {steps.map((step, index) => (
                 <li key={step.title} className='relative flex gap-4'>
                   <span className='flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-700 text-sm font-semibold text-white ring-4 ring-white'>

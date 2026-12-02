@@ -9,6 +9,7 @@ import { SessionData } from '@/types/client/session';
 import { QueryProvider } from '@/providers/query-provider';
 import { SheetProvider } from '@/providers/sheet-provider';
 import { Toaster } from '@/components/ui/sonner';
+import { ThemeProvider } from '@/providers/theme-provider';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -34,15 +35,17 @@ export default async function RootLayout({
     loading: false,
   };
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={twMerge(plusJakartaSans.variable, 'antialiased')}>
-        <QueryProvider>
-		 <SessionProvider value={sessionData}>
-            <SheetProvider />
-            <Toaster />
-            {children}
-          </SessionProvider>
-	   </QueryProvider>
+        <ThemeProvider>
+          <QueryProvider>
+            <SessionProvider value={sessionData}>
+              <SheetProvider />
+              <Toaster />
+              {children}
+            </SessionProvider>
+          </QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
